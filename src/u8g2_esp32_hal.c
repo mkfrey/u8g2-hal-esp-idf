@@ -1,3 +1,4 @@
+#include <inttypes.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -142,6 +143,9 @@ uint8_t u8g2_esp32_i2c_byte_cb(u8x8_t* u8x8,
         break;
       }
 
+      const uint32_t clk_hz = u8g2_esp32_hal.i2c_clk_hz ? u8g2_esp32_hal.i2c_clk_hz
+                                                        : I2C_MASTER_FREQ_HZ;
+
 #ifdef U8G2_ESP32_HAL_USE_V2_I2C_API
       i2c_master_bus_config_t bus_conf_i2c = {
         .clk_source = I2C_CLK_SRC_DEFAULT,
@@ -165,10 +169,10 @@ uint8_t u8g2_esp32_i2c_byte_cb(u8x8_t* u8x8,
         // the read/write bit versus the new one which only takes the address
         // unshifted
         .device_address = i2c_address >> 1,
-        .scl_speed_hz = I2C_MASTER_FREQ_HZ,
+        .scl_speed_hz = clk_hz,
       };
       ESP_LOGI(TAG, "i2c_device_address 0x%02X", i2c_address >> 1);
-      ESP_LOGI(TAG, "clk_speed %d", I2C_MASTER_FREQ_HZ);
+      ESP_LOGI(TAG, "clk_speed %" PRIu32, clk_hz);
 
       ESP_ERROR_CHECK(i2c_master_bus_add_device(bus_handle_i2c, &dev_conf_i2c, &dev_handle_i2c));
 #else
@@ -180,8 +184,8 @@ uint8_t u8g2_esp32_i2c_byte_cb(u8x8_t* u8x8,
       ESP_LOGI(TAG, "scl_io_num %d", u8g2_esp32_hal.bus.i2c.scl);
       conf.scl_io_num = u8g2_esp32_hal.bus.i2c.scl;
       conf.scl_pullup_en = GPIO_PULLUP_ENABLE;
-      ESP_LOGI(TAG, "clk_speed %d", I2C_MASTER_FREQ_HZ);
-      conf.master.clk_speed = I2C_MASTER_FREQ_HZ;
+      ESP_LOGI(TAG, "clk_speed %" PRIu32, clk_hz);
+      conf.master.clk_speed = clk_hz;
       ESP_LOGI(TAG, "i2c_param_config %d", conf.mode);
       ESP_ERROR_CHECK(i2c_param_config(I2C_MASTER_NUM, &conf));
       ESP_LOGI(TAG, "i2c_driver_install %d", I2C_MASTER_NUM);
