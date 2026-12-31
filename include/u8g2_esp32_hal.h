@@ -12,6 +12,8 @@
 #include "u8g2.h"
 
 #include "driver/gpio.h"
+#include "esp_idf_version.h"
+#include "sdkconfig.h"
 
 #if ((defined CONFIG_I2C_ENABLE_SLAVE_DRIVER_VERSION_2 && ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(5, 2, 0)))
 #define U8G2_ESP32_HAL_USE_V2_I2C_API
@@ -21,6 +23,10 @@
 #endif
 
 #include "driver/spi_master.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 #define U8G2_ESP32_HAL_UNDEFINED GPIO_NUM_NC
 
@@ -32,7 +38,7 @@
 
 #define I2C_MASTER_TX_BUF_DISABLE 0  //  I2C master do not need buffer
 #define I2C_MASTER_RX_BUF_DISABLE 0  //  I2C master do not need buffer
-#define I2C_MASTER_FREQ_HZ 50000     //  I2C master clock frequency
+#define I2C_MASTER_FREQ_HZ 50000     //  Default I2C master clock frequency
 #define ACK_CHECK_EN 0x1             //  I2C master will check ack from slave
 #define ACK_CHECK_DIS 0x0  //  I2C master will not check ack from slave
 
@@ -62,6 +68,8 @@ typedef struct {
   gpio_num_t reset;
   /* GPIO num for DC. */
   gpio_num_t dc;
+  /* I2C clock in Hz, 0 = I2C_MASTER_FREQ_HZ. */
+  uint32_t i2c_clk_hz;
 } u8g2_esp32_hal_t;
 
 /**
@@ -72,7 +80,8 @@ typedef struct {
     .bus = {.spi = {.clk = U8G2_ESP32_HAL_UNDEFINED,                  \
                     .mosi = U8G2_ESP32_HAL_UNDEFINED,                 \
                     .cs = U8G2_ESP32_HAL_UNDEFINED}},                 \
-    .reset = U8G2_ESP32_HAL_UNDEFINED, .dc = U8G2_ESP32_HAL_UNDEFINED \
+    .reset = U8G2_ESP32_HAL_UNDEFINED, .dc = U8G2_ESP32_HAL_UNDEFINED,\
+    .i2c_clk_hz = 0                                                   \
   }
 
 /**
@@ -94,6 +103,11 @@ uint8_t u8g2_esp32_gpio_and_delay_cb(u8x8_t* u8x8,
                                      uint8_t msg,
                                      uint8_t arg_int,
                                      void* arg_ptr);
+
+#ifdef __cplusplus
+}
+#endif
+
 #endif /* U8G2_ESP32_HAL_H_ */
 
 #endif
